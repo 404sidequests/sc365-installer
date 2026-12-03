@@ -1,0 +1,13 @@
+{
+  "domain": "sc365_installer",
+  "name": "SC365 Installer",
+  "version": "1.0.0",
+  "config_flow": true,
+  "documentation": "https://github.com/404sidequests/sc365-installer",
+  "issue_tracker": "https://github.com/404sidequests/sc365-installer/issues",
+  "iot_class": "cloud_polling",
+  "integration_type": "service",
+  "dependencies": ["repairs"],
+  "codeowners": [],
+  "requirements": []
+}

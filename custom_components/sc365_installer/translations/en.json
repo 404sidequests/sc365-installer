@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SC365 Installer",
+        "description": "Enter the personal access code you received. The SC365 integration will be downloaded and installed.",
+        "data": {
+          "access_code": "Access code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New access code",
+        "description": "The access code is no longer valid (expired or revoked). Enter the new code.",
+        "data": {
+          "access_code": "Access code"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Invalid, expired or revoked code.",
+      "cannot_connect": "Cannot reach GitHub. Try again later."
+    },
+    "abort": {
+      "already_configured": "SC365 Installer is already configured.",
+      "reauth_successful": "Code updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Updates",
+        "data": {
+          "auto_update": "Install new versions automatically"
+        }
+      }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "SC365 {version}: restart required",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restart Home Assistant",
+            "description": "SC365 {version} has been installed. Confirm to restart Home Assistant and complete the installation."
+          }
+        }
+      }
+    }
+  }
+}

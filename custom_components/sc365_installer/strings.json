@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SC365 Installer",
+        "description": "Inserisci il codice d'accesso personale che ti è stato inviato. L'integrazione SC365 verrà scaricata e installata.",
+        "data": {
+          "access_code": "Codice d'accesso"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nuovo codice d'accesso",
+        "description": "Il codice d'accesso non è più valido (scaduto o revocato). Inserisci il nuovo codice.",
+        "data": {
+          "access_code": "Codice d'accesso"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Codice non valido, scaduto o revocato.",
+      "cannot_connect": "Impossibile raggiungere GitHub. Riprova più tardi."
+    },
+    "abort": {
+      "already_configured": "SC365 Installer è già configurato.",
+      "reauth_successful": "Codice aggiornato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Aggiornamenti",
+        "data": {
+          "auto_update": "Installa automaticamente le nuove versioni"
+        }
+      }
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "SC365 {version}: riavvio richiesto",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Riavvia Home Assistant",
+            "description": "SC365 {version} è stata installata. Conferma per riavviare Home Assistant e completare l'installazione."
+          }
+        }
+      }
+    }
+  }
+}
