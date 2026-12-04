@@ -23,10 +23,16 @@ La dashboard **SC365** compare da sola nella barra laterale, con le tue stanze e
 
 ## Aggiornamenti
 
-Ogni 6 ore l'installer controlla se c'è una nuova versione e la installa da solo; poi in
-**Riparazioni** trovi *Riavvia* per completare. Puoi disattivare l'installazione automatica
-in Impostazioni → Dispositivi e servizi → SC365 Installer → Configura: in quel caso
-l'aggiornamento compare in **Impostazioni → Aggiornamenti**.
+Ogni ora l'installer controlla se su GitHub c'è una nuova versione (anche all'avvio di
+Home Assistant). Nella dashboard SC365, **Impostazioni → Versione integrazione** mostra la
+versione installata e, se ce n'è una nuova, la indica in verde con il pulsante
+**Installa aggiornamento**: scarica, installa e riavvia Home Assistant da solo. Con
+**Controlla ora** la verifica è immediata. L'aggiornamento compare anche in
+**Impostazioni → Aggiornamenti** di Home Assistant.
+
+Se preferisci l'installazione automatica (senza pulsante) attivala in Impostazioni →
+Dispositivi e servizi → SC365 Installer → Configura: poi in **Riparazioni** trovi *Riavvia*
+per completare.
 
 ## Codice d'accesso
 

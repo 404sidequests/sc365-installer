@@ -14,6 +14,10 @@ class ReleaseError(Exception):
     """Errore di rete o release non trovata."""
 
 
+class NotModified(Exception):
+    """La release più recente non è cambiata dall'ultimo controllo (HTTP 304)."""
+
+
 def _headers(token: str, accept: str = "application/vnd.github+json") -> dict:
     return {
         "Authorization": f"Bearer {token.strip()}",
@@ -23,17 +27,25 @@ def _headers(token: str, accept: str = "application/vnd.github+json") -> dict:
     }
 
 
-async def latest_release(session: aiohttp.ClientSession, token: str) -> dict:
-    """Ultima release pubblicata: tag, nome, note e URL dell'archivio .zip."""
+async def latest_release(session: aiohttp.ClientSession, token: str, etag: str | None = None) -> dict:
+    """Ultima release pubblicata: tag, nome, note, URL dell'archivio .zip ed ETag.
+
+    Con `etag` la richiesta è condizionale: se nulla è cambiato solleva NotModified."""
     url = f"{API}/repos/{REPO}/releases/latest"
+    headers = _headers(token)
+    if etag:
+        headers["If-None-Match"] = etag
     try:
-        async with session.get(url, headers=_headers(token), timeout=aiohttp.ClientTimeout(total=30)) as resp:
+        async with session.get(url, headers=headers, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+            if resp.status == 304:
+                raise NotModified()
             if resp.status in (401, 403, 404):
                 # 404: con un token senza accesso il repository privato "non esiste"
                 raise AccessDenied(f"HTTP {resp.status}")
             if resp.status != 200:
                 raise ReleaseError(f"HTTP {resp.status}")
             data = await resp.json()
+            new_etag = resp.headers.get("ETag")
     except aiohttp.ClientError as err:
         raise ReleaseError(str(err)) from err
     asset = next((a for a in data.get("assets") or [] if str(a.get("name", "")).endswith(".zip")), None)
@@ -46,6 +58,7 @@ async def latest_release(session: aiohttp.ClientSession, token: str) -> dict:
         "published": data.get("published_at"),
         "asset_url": asset.get("url"),
         "size": asset.get("size"),
+        "etag": new_etag,
     }
 
 

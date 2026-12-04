@@ -2,8 +2,9 @@
 
 L'accesso alle release avviene con il codice d'accesso personale del tester
 (token GitHub in sola lettura). Alla prima configurazione l'integrazione SC365
-viene installata subito; poi ogni 6 ore si controlla se c'è una nuova release,
-installata in automatico (opzione) o dall'entità di aggiornamento.
+viene installata subito; poi ogni ora (e a richiesta, dalla card o con
+homeassistant.update_entity) si controlla se c'è una nuova release, installata in
+automatico (opzione) o dall'entità di aggiornamento.
 """
 from __future__ import annotations
 
@@ -17,9 +18,10 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
-from .const import CHECK_HOURS, CONF_AUTO_UPDATE, CONF_TOKEN, DEFAULT_AUTO_UPDATE, DOMAIN, TARGET_DOMAIN
-from .github import AccessDenied, ReleaseError, download_asset, latest_release
+from .const import CHECK_MINUTES, CONF_AUTO_UPDATE, CONF_TOKEN, DEFAULT_AUTO_UPDATE, DOMAIN, TARGET_DOMAIN
+from .github import AccessDenied, NotModified, ReleaseError, download_asset, latest_release
 from .installer import InstallError, install_zip, installed_release
 
 _LOGGER = logging.getLogger(__name__)
@@ -30,11 +32,12 @@ class InstallerCoordinator(DataUpdateCoordinator):
     """Controlla l'ultima release e la versione installata."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
-        super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=timedelta(hours=CHECK_HOURS),
+        super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=timedelta(minutes=CHECK_MINUTES),
                          config_entry=entry)
         self.entry = entry
         self.installed: str | None = None
         self.pending_restart = False
+        self.checked_at = None
 
     @property
     def token(self) -> str:
@@ -42,12 +45,16 @@ class InstallerCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> dict:
         self.installed = await self.hass.async_add_executor_job(installed_release, self.hass.config.config_dir)
+        etag = (self.data or {}).get("etag")
         try:
-            rel = await latest_release(async_get_clientsession(self.hass), self.token)
+            rel = await latest_release(async_get_clientsession(self.hass), self.token, etag)
+        except NotModified:
+            rel = self.data
         except AccessDenied as err:
             raise ConfigEntryAuthFailed("codice d'accesso non valido o scaduto") from err
         except ReleaseError as err:
             raise UpdateFailed(str(err)) from err
+        self.checked_at = dt_util.utcnow()
         return rel
 
     def update_available(self) -> bool:

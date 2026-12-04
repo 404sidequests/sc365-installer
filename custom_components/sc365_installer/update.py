@@ -8,7 +8,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import CONF_AUTO_UPDATE, DEFAULT_AUTO_UPDATE, DOMAIN
 from .installer import InstallError
 
 
@@ -45,6 +45,18 @@ class Sc365Update(CoordinatorEntity, UpdateEntity):
 
     def version_is_newer(self, latest_version: str, installed_version: str) -> bool:
         return latest_version != installed_version  # tag di build, non semver
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        c = self.coordinator
+        auto = c.entry.options.get(CONF_AUTO_UPDATE, DEFAULT_AUTO_UPDATE)
+        return {
+            "sc365_installer": True,  # usato dalla card SC365 per trovare questa entità
+            "pending_restart": c.pending_restart,
+            "release_name": (c.data or {}).get("name"),
+            "checked_at": c.checked_at.isoformat() if c.checked_at else None,
+            "auto_update": auto,
+        }
 
     async def async_release_notes(self) -> str | None:
         return (self.coordinator.data or {}).get("notes") or None
